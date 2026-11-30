@@ -80,7 +80,7 @@
 
 
 
-1. Убедитесь, что установлен Python 3.9+ и библиотека `requests` (а также `matplotlib` / `seaborn` / `jupyter` для работы с ноутбуком):
+1. Убедитесь, что установлен Python 3.9+ и библиотека `requests`, `curl_cffi` (а также `matplotlib` / `seaborn` / `jupyter` для работы с ноутбуком):
 
 
 
