@@ -42,7 +42,7 @@ class CountVectorizer:
     def fit_transform(self, corpus):
         return self.fit(corpus).transform(corpus)
 
-    def fit(self, corpus):        
+    def fit(self, corpus):
         temp_voc = {}
         temp_i = 0
 
@@ -53,7 +53,7 @@ class CountVectorizer:
                     temp_i += 1
 
         if not temp_voc:
-            raise ValueError("Нет токенов или пустой корпус")
+            raise ValueError('Нет токенов или пустой корпус')
 
         self.vocabulary = temp_voc
         self.ind = temp_i
@@ -75,10 +75,10 @@ class CountVectorizer:
     @classmethod
     def from_dict(cls, state):
         model = cls(
-            lowercase=state.get("lowercase", True), 
-            ngram_size=state.get("ngram_size", 1)
+            lowercase=state.get('lowercase', True),
+            ngram_size=state.get('ngram_size', 1)
         )
-        model.vocabulary = state.get("vocabulary", {})
+        model.vocabulary = state.get('vocabulary', {})
         return model
 
     def to_dict(self):
@@ -111,7 +111,7 @@ class TfidfVectorizer(CountVectorizer):
         self._idf = []
         self.use_idf = use_idf
 
-    def fit(self, corpus):        
+    def fit(self, corpus):
         temp_voc = {}
         temp_i = 0
         doc_count = {}
@@ -128,9 +128,9 @@ class TfidfVectorizer(CountVectorizer):
                     seen.add(token)
 
         if not temp_voc:
-            raise ValueError("Нет токенов или пустой корпус")
+            raise ValueError('Нет токенов или пустой корпус')
 
-        idf = []  
+        idf = []
         if self.use_idf:
             len_vocab = len(temp_voc)
             idf = [0] * len_vocab
@@ -160,7 +160,9 @@ class TfidfVectorizer(CountVectorizer):
             for token in tokenized_text:
                 if token in self.vocabulary:
                     if self.use_idf:
-                        tf_idf[self.vocabulary[token]] += 1 / n * self.idf[self.vocabulary[token]]
+                        tf_idf[self.vocabulary[token]] += (
+                            1 / n * self.idf[self.vocabulary[token]]
+                        )
                     else:
                         tf_idf[self.vocabulary[token]] += 1 / n
 
@@ -170,11 +172,11 @@ class TfidfVectorizer(CountVectorizer):
     @classmethod
     def from_config(cls, config):
         model = cls(
-            lowercase=config.get("lowercase", True),
-            use_idf=config.get("use_idf", True),
-            ngram_size=config.get("ngram_size", 1)
+            lowercase=config.get('lowercase', True),
+            use_idf=config.get('use_idf', True),
+            ngram_size=config.get('ngram_size', 1)
         )
-        model.vocabulary = config.get("vocabulary", {})
+        model.vocabulary = config.get('vocabulary', {})
         return model
 
     @property
@@ -187,11 +189,11 @@ class TfidfVectorizer(CountVectorizer):
 
     @idf.deleter
     def idf(self):
-        self._idf = []    
+        self._idf = []
 
 
 class KeywordExtractor:
-    def __init__(self, v, top_n=2):
+    def __init__(self, v, top_n=3):
         self.v = v
         self.top_n = top_n
 
@@ -201,7 +203,7 @@ class KeywordExtractor:
 
     @top_n.setter
     def top_n(self, value):
-        if not isinstance(value, int) or value <= 0:
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(
                 'Переменная `top_n` должна задаваться '
                 'как положительное целое число!')
@@ -238,18 +240,18 @@ class KeywordExtractor:
 def demo():
     # Обучающие сообщения
     TRAIN_CORPUS = [
-        "Марс сигнал сигнал",
-        "Марс пыль",
-        "Марс сигнал антенна",
+        'Марс сигнал сигнал',
+        'Марс пыль',
+        'Марс сигнал антенна',
     ]
 
     # Сообщения для проверки
     CHECK_CORPUS = [
-        "СИГНАЛ шум сигнал",
-        "антенна пыль",
-        "марс марс марс",
-        "комета", "",
-    ]                
+        'СИГНАЛ шум сигнал',
+        'антенна пыль',
+        'марс марс марс',
+        'комета', '',
+    ]
 
     # 1) Веса TF-IDF
     print('Сценарий 1. Веса TF-IDF')
@@ -266,16 +268,18 @@ def demo():
 
     # Настройки и новый fit()
     print('Сценарий 2. Настройки и новый fit()')
-    config = {"lowercase": False,
-              "use_idf": False}
-   
+    config = {'lowercase': False,
+              'use_idf': False}
+
     tf = TfidfVectorizer.from_config(config)
-    tf.fit(["Марс марс", "МАРС сигнал"])
+    tf.fit(['Марс марс', 'МАРС сигнал'])
     print(tf.get_feature_names())
     print(tf.idf)
-    tfidf.fit(["Венера облака"])
+    print(tf.transform(['Марс марс', 'МАРС сигнал']))
+    tfidf.fit(['Венера облака'])
+    print(tfidf.get_feature_names())
     print(tfidf.idf)
-    print(tfidf.transform(["Марс Венера облака"]))
+    print(tfidf.transform(['Марс Венера облака']))
     print('-' * 10)
 
     # 3) Ключевые слова
